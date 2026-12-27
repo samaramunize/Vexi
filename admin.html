@@ -42,21 +42,21 @@
     .login-card h1 { font-size: 1.3rem; color: var(--cor-primaria); margin-bottom: 6px; }
     .login-card p { font-size: 0.88rem; color: var(--cor-texto-suave); margin-bottom: 20px; }
 
-.logo-vexi-login {
-  display: block;
-  max-height: 44px;
-  max-width: 180px;
-  width: auto;
-  margin-bottom: 14px;
-  object-fit: contain;
-}
-.logo-vexi-topbar {
-  height: 30px;
-  width: auto;
-  display: block;
-  object-fit: contain;
-    margin: 20px 0px;
-}
+    .logo-vexi-login {
+      display: block;
+      max-height: 44px;
+      max-width: 180px;
+      width: auto;
+      margin-bottom: 14px;
+      object-fit: contain;
+    }
+    .logo-vexi-topbar {
+      height: 30px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      margin: 20px 0px;
+    }
 
     /* Layout Principal */
     #appPainel { display: none; }
@@ -296,153 +296,147 @@
       .row-acoes { grid-column: 1 / -1; justify-content: flex-start; }
     }
 
-/* ===== AJUSTES PARA CELULAR (ADMIN) ===== */
-@media (max-width: 768px) {
-  /* 1. Barra superior mais limpa e abas com rolagem horizontal estilo app */
-  .topbar {
-    padding: 10px 12px;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .topbar-left {
-    width: 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .nav-tabs {
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4px;
-    gap: 6px;
-  }
-  .nav-tabs::-webkit-scrollbar {
-    display: none;
-  }
-  .tab-btn {
-    white-space: nowrap;
-    flex-shrink: 0;
-    padding: 8px 12px;
-    font-size: 0.82rem;
-    background: #faf8f6;
-    border-color: var(--cor-borda);
-  }
-  .tab-btn.ativo {
-    background: var(--cor-primaria);
-    color: #fff;
-    border-color: var(--cor-primaria);
-  }
+    /* ===== AJUSTES PARA CELULAR (ADMIN) ===== */
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 10px 12px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .topbar-left {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .nav-tabs {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+        gap: 6px;
+      }
+      .nav-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 8px 12px;
+        font-size: 0.82rem;
+        background: #faf8f6;
+        border-color: var(--cor-borda);
+      }
+      .tab-btn.ativo {
+        background: var(--cor-primaria);
+        color: #fff;
+        border-color: var(--cor-primaria);
+      }
 
-  /* 2. Espaçamento lateral mais confortável */
-  .layout {
-    margin: 12px auto;
-    padding: 0 10px 32px;
-    gap: 12px;
-  }
-  .panel-card,
-  .sidebar {
-    padding: 14px;
-    border-radius: 12px;
-  }
+      .layout {
+        margin: 12px auto;
+        padding: 0 10px 32px;
+        gap: 12px;
+      }
+      .panel-card,
+      .sidebar {
+        padding: 14px;
+        border-radius: 12px;
+      }
 
-  /* 3. Lista de imóveis mais compacta com botões em grade */
-  .imovel-row {
-    grid-template-columns: 20px 64px 1fr;
-    gap: 10px;
-    padding: 10px;
-  }
-  .imovel-row img {
-    width: 64px;
-    height: 64px;
-  }
-  .imovel-row h4 {
-    font-size: 0.88rem;
-    line-height: 1.3;
-  }
-  .row-acoes {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-    margin-top: 6px;
-  }
-  .row-acoes .btn {
-    width: 100%;
-    text-align: center;
-    padding: 8px 6px;
-    font-size: 0.78rem;
-  }
+      .imovel-row {
+        grid-template-columns: 20px 64px 1fr;
+        gap: 10px;
+        padding: 10px;
+      }
+      .imovel-row img {
+        width: 64px;
+        height: 64px;
+      }
+      .imovel-row h4 {
+        font-size: 0.88rem;
+        line-height: 1.3;
+      }
+      .row-acoes {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .row-acoes .btn {
+        width: 100%;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+      }
 
-  /* 4. KPIs do relatório em 2 colunas (fica bem mais bonito que 1 por linha) */
-  .kpis-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .kpi-card {
-    padding: 12px;
-  }
-  .kpi-card strong {
-    font-size: 1.25rem;
-  }
+      .kpis-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .kpi-card {
+        padding: 12px;
+      }
+      .kpi-card strong {
+        font-size: 1.25rem;
+      }
 
-  /* 5. Cabeçalho dos cards e botões de ação */
-  .panel-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .panel-header > div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .panel-header .btn {
-    width: 100%;
-    text-align: center;
-  }
+      .panel-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .panel-header > div {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .panel-header .btn {
+        width: 100%;
+        text-align: center;
+      }
 
-  /* 6. Inputs com fonte 16px para evitar zoom automático chato no iPhone */
-  input, select, textarea {
-    font-size: 16px;
-  }
+      input, select, textarea {
+        font-size: 16px;
+      }
 
-  /* 7. Tabelas mais enxutas */
-  table {
-    font-size: 0.78rem;
-  }
-  th, td {
-    padding: 8px 6px;
-  }
-}
+      table {
+        font-size: 0.78rem;
+      }
+      th, td {
+        padding: 8px 6px;
+      }
+    }
 
-/* ===== BANNER DE IMAGEM CLICÁVEL (VEXI) ===== */
-.banner-vexi-link {
-  display: block;
-  margin-top: 16px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--cor-borda);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.banner-vexi-link:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 36, 107, 0.12);
-}
-.banner-vexi-link img {
-  display: block;
-  width: 100%;
-  height: auto;
-}  </style>
+    /* ===== BANNER DE IMAGEM CLICÁVEL (VEXI) ===== */
+    .banner-vexi-link {
+      display: block;
+      margin-top: 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--cor-borda);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .banner-vexi-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 36, 107, 0.12);
+    }
+    .banner-vexi-link img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
 </head>
 <body>
 
   <!-- TELA DE LOGIN -->
   <div id="telaLogin">
     <div class="login-card">
-  <img src="logo-vexi.png" alt="Vexi" class="logo-vexi-login" />
-  <h1>Painel do Corretor</h1>
+      <img src="logo-vexi.png" alt="Vexi" class="logo-vexi-login" />
+      <h1>Painel do Corretor</h1>
       <p>Entre com seu e-mail e senha para gerenciar os imóveis e acompanhar seus resultados.</p>
       <label>E-mail</label>
       <input type="email" id="loginEmail" placeholder="seu@email.com" />
@@ -465,7 +459,7 @@
   <div id="appPainel">
     <header class="topbar">
       <div class="topbar-left">
-  <img src="logo-vexi.png" alt="Vexi" class="logo-vexi-topbar" />
+        <img src="logo-vexi.png" alt="Vexi" class="logo-vexi-topbar" />
         <nav class="nav-tabs">
           <button class="tab-btn ativo" onclick="mudarAba('imoveis', this)">Imóveis</button>
           <button class="tab-btn" onclick="mudarAba('cadastro', this)">+ Cadastrar</button>
@@ -711,15 +705,15 @@
           <div class="grid-3">
             <div>
               <label>Cor primária</label>
-              <input type="color" id="cCor1" value="#491710" style="height:42px; padding:4px;" />
+              <input type="color" id="cCor1" value="#00246b" style="height:42px; padding:4px;" />
             </div>
             <div>
               <label>Cor secundária</label>
-              <input type="color" id="cCor2" value="#985431" style="height:42px; padding:4px;" />
+              <input type="color" id="cCor2" value="#a2b9cd" style="height:42px; padding:4px;" />
             </div>
             <div>
               <label>Cor de fundo</label>
-              <input type="color" id="cCor3" value="#f4f1ee" style="height:42px; padding:4px;" />
+              <input type="color" id="cCor3" value="#f4f7fa" style="height:42px; padding:4px;" />
             </div>
           </div>
           <button class="btn btn-primary" onclick="salvarConfig()">Salvar configurações</button>
@@ -786,8 +780,14 @@
     let logoUrlForm = '';
     let imovelFechandoId = null;
     let corretorIdAtual = null;
+    let emRecuperacaoSenha = window.location.hash.includes('type=recovery');
 
     async function checarSessao() {
+      if (emRecuperacaoSenha) {
+        document.getElementById('telaLogin').style.display = 'flex';
+        document.getElementById('appPainel').style.display = 'none';
+        return;
+      }
       const { data: { session } } = await db.auth.getSession();
       if (session) {
         corretorIdAtual = session.user.id;
@@ -811,6 +811,7 @@
         erroEl.textContent = error.message;
         return;
       }
+      emRecuperacaoSenha = false;
       checarSessao();
     }
 
@@ -840,9 +841,9 @@
         document.getElementById('cWpp').value = configAtual.whatsapp || '';
         document.getElementById('cInsta').value = configAtual.instagram || '';
         document.getElementById('cSubtitulo').value = configAtual.subtitulo || '';
-        document.getElementById('cCor1').value = configAtual.cor_primaria || '#491710';
-        document.getElementById('cCor2').value = configAtual.cor_secundaria || '#985431';
-        document.getElementById('cCor3').value = configAtual.cor_fundo || '#f4f1ee';
+        document.getElementById('cCor1').value = configAtual.cor_primaria || '#00246b';
+        document.getElementById('cCor2').value = configAtual.cor_secundaria || '#a2b9cd';
+        document.getElementById('cCor3').value = configAtual.cor_fundo || '#f4f7fa';
         logoUrlForm = configAtual.logo_url || '';
         atualizarPreviewLogo();
       }
@@ -861,7 +862,6 @@
         };
       }
 
-      // Autopreenchimento de bairros e select de leads
       const bairros = [...new Set(imoveis.map(i => i.bairro).filter(Boolean))].sort();
       document.getElementById('listaBairros').innerHTML = bairros.map(b => `<option value="${b}">`).join('');
       document.getElementById('lImovel').innerHTML = '<option value="">Geral</option>' +
@@ -891,7 +891,6 @@
       return ativo ? ativo.dataset.val : '';
     }
 
-    // Compressão de imagem antes do upload
     function comprimirImagem(file, maxWidth = 1280, quality = 0.78) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -935,7 +934,6 @@
       `).join('');
     }
 
-    // LOGO DO CATÁLOGO
     function atualizarPreviewLogo() {
       const img = document.getElementById('previewLogo');
       const btn = document.getElementById('btnRemoverLogo');
@@ -1381,35 +1379,34 @@
       document.getElementById('confirmaNovaSenha').value = '';
     }
 
-    // Escuta mudanças de login e recupera o estado de redefinição de senha
-db.auth.onAuthStateChange(async (event, session) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    // 1. Garante que o painel fique escondido e a tela de login/nova senha visível
-    document.getElementById('painel').style.display = 'none'; // ajuste se o id for diferente
-    document.getElementById('telaLogin').style.display = 'block'; // ajuste se o id for diferente
+    // Escuta mudanças de login e intercepta a recuperação de senha
+    db.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        emRecuperacaoSenha = true;
+        document.getElementById('appPainel').style.display = 'none';
+        document.getElementById('telaLogin').style.display = 'flex';
 
-    // 2. Pede a nova senha direto ao usuário
-    const novaSenha = prompt('Digite sua nova senha (mínimo 6 caracteres):');
-    if (novaSenha && novaSenha.length >= 6) {
-      const { error } = await db.auth.updateUser({ password: novaSenha });
-      if (error) {
-        alert('Erro ao atualizar senha: ' + error.message);
-      } else {
-        alert('Senha alterada com sucesso! Você já pode entrar com a nova senha.');
-        // Limpa o #type=recovery da URL para não pedir de novo ao atualizar
-        history.replaceState(null, null, window.location.pathname);
-        // Faz logout para o corretor testar o login limpo (opcional)
-        await db.auth.signOut();
+        const novaSenha = prompt('Digite sua nova senha (mínimo 6 caracteres):');
+        if (novaSenha && novaSenha.length >= 6) {
+          const { error } = await db.auth.updateUser({ password: novaSenha });
+          if (error) {
+            alert('Erro ao atualizar senha: ' + error.message);
+          } else {
+            alert('Senha alterada com sucesso! Você já pode entrar com a nova senha.');
+            history.replaceState(null, null, window.location.pathname);
+            await db.auth.signOut();
+            emRecuperacaoSenha = false;
+            checarSessao();
+          }
+        }
+        return;
       }
-    }
-    return; // Impede que o código abaixo abra o painel antes de trocar a senha
-  }
 
-  // Resto do seu código normal (quando event === 'SIGNED_IN' ou já logado)
-  if (session) {
-    // abre o painel normalmente...
-  }
-});
+      if (session && !emRecuperacaoSenha) {
+        corretorIdAtual = session.user.id;
+        document.getElementById('telaLogin').style.display = 'none';
+        document.getElementById('appPainel').style.display = 'block';
+      }
     });
 
     checarSessao();
