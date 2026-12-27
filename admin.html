@@ -1381,16 +1381,35 @@
       document.getElementById('confirmaNovaSenha').value = '';
     }
 
-    // Quando o corretor clicar no link de recuperação do e-mail, já abre a aba Configurações
-    db.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        checarSessao().then(() => {
-          const btnConfig = document.querySelectorAll('.tab-btn')[4];
-          mudarAba('config', btnConfig);
-          const campoSenha = document.getElementById('novaSenha');
-          if (campoSenha) campoSenha.focus();
-        });
+    // Escuta mudanças de login e recupera o estado de redefinição de senha
+db.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    // 1. Garante que o painel fique escondido e a tela de login/nova senha visível
+    document.getElementById('painel').style.display = 'none'; // ajuste se o id for diferente
+    document.getElementById('telaLogin').style.display = 'block'; // ajuste se o id for diferente
+
+    // 2. Pede a nova senha direto ao usuário
+    const novaSenha = prompt('Digite sua nova senha (mínimo 6 caracteres):');
+    if (novaSenha && novaSenha.length >= 6) {
+      const { error } = await db.auth.updateUser({ password: novaSenha });
+      if (error) {
+        alert('Erro ao atualizar senha: ' + error.message);
+      } else {
+        alert('Senha alterada com sucesso! Você já pode entrar com a nova senha.');
+        // Limpa o #type=recovery da URL para não pedir de novo ao atualizar
+        history.replaceState(null, null, window.location.pathname);
+        // Faz logout para o corretor testar o login limpo (opcional)
+        await db.auth.signOut();
       }
+    }
+    return; // Impede que o código abaixo abra o painel antes de trocar a senha
+  }
+
+  // Resto do seu código normal (quando event === 'SIGNED_IN' ou já logado)
+  if (session) {
+    // abre o painel normalmente...
+  }
+});
     });
 
     checarSessao();
