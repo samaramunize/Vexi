@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel da Corretora | Catálogo Digital</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cor-primaria: #491710;
+      --cor-secundaria: #985431;
+      --cor-fundo: #f4f1ee;
+      --cor-card: #ffffff;
+      --cor-texto: #262424;
+      --cor-texto-suave: #6b6562;
+      --cor-wpp: #1f9d55;
+      --cor-borda: #e2dcd7;
+      --raio: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--cor-fundo); color: var(--cor-texto); min-height: 100vh; }
+
+    /* Tela de Login */
+    #telaLogin {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+    .login-card h1 { font-size: 1.3rem; color: var(--cor-primaria); margin-bottom: 6px; }
+    .login-card p { font-size: 0.88rem; color: var(--cor-texto-suave); margin-bottom: 20px; }
+
+.logo-vexi-login {
+  display: block;
+  max-height: 44px;
+  max-width: 180px;
+  width: auto;
+  margin-bottom: 14px;
+  object-fit: contain;
+}
+.logo-vexi-topbar {
+  height: 30px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+    margin: 20px 0px;
+}
+
+    /* Layout Principal */
+    #appPainel { display: none; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--cor-borda);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .topbar h2 { font-size: 1.05rem; color: var(--cor-primaria); }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--cor-texto-suave);
+      cursor: pointer;
+    }
+    .tab-btn.ativo { background: #f3eae4; color: var(--cor-primaria); }
+    .btn-sair {
+      background: #f5f5f5;
+      border: 1px solid var(--cor-borda);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Barra Lateral de Lembretes */
+    .sidebar {
+      background: #fff;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      padding: 16px;
+      position: sticky;
+      top: 76px;
+    }
+    .sidebar h3 { font-size: 0.92rem; color: var(--cor-primaria); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .lembrete-item {
+      background: #faf8f6;
+      border: 1px solid var(--cor-borda);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .lembrete-item strong { color: var(--cor-texto); }
+    .lembrete-acoes { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    /* Cards & Botões */
+    .panel-card {
+      background: #fff;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--cor-primaria); color: #fff; }
+    .btn-wpp { background: var(--cor-wpp); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--cor-borda); color: var(--cor-texto); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 7px; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+
+    /* Formulário */
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #3a3634; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--cor-borda);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 95px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+    .bloco-form {
+      border: 1px solid var(--cor-borda);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .bloco-privado {
+      background: #faf6f2;
+      border-color: #dec9ba;
+    }
+    .bloco-titulo {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--cor-primaria);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pills-group { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill-opt {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--cor-borda);
+      background: #fff;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill-opt.ativo { background: var(--cor-primaria); color: #fff; border-color: var(--cor-primaria); }
+
+    .fotos-preview { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .foto-thumb {
+      position: relative;
+      width: 90px;
+      height: 75px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--cor-borda);
+    }
+    .foto-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .foto-thumb button {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    /* Lista de Imóveis */
+    .imovel-row {
+      display: grid;
+      grid-template-columns: 28px 72px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--cor-borda);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .imovel-row img { width: 72px; height: 58px; object-fit: cover; border-radius: 7px; background: #eee; }
+    .imovel-row h4 { font-size: 0.94rem; margin-bottom: 3px; }
+    .meta { font-size: 0.78rem; color: var(--cor-texto-suave); }
+    .row-acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge-status {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e5e7eb;
+    }
+    .status-Disponível { background: #dcfce7; color: #166534; }
+    .status-Reservado { background: #fef3c7; color: #92400e; }
+    .status-Vendido\/Alugado { background: #dbeafe; color: #1e40af; }
+
+    /* KPIs Relatório */
+    .kpis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-card {
+      background: #faf8f6;
+      border: 1px solid var(--cor-borda);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-card span { font-size: 0.78rem; color: var(--cor-texto-suave); display: block; margin-bottom: 4px; }
+    .kpi-card strong { font-size: 1.45rem; color: var(--cor-primaria); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--cor-borda); }
+    th { font-size: 0.78rem; color: var(--cor-texto-suave); text-transform: uppercase; }
+
+    /* Modal Fechamento */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-bg.aberto { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; order: 2; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .imovel-row { grid-template-columns: 24px 60px 1fr; }
+      .row-acoes { grid-column: 1 / -1; justify-content: flex-start; }
+    }
+
+/* ===== AJUSTES PARA CELULAR (ADMIN) ===== */
+@media (max-width: 768px) {
+  /* 1. Barra superior mais limpa e abas com rolagem horizontal estilo app */
+  .topbar {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topbar-left {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .nav-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    gap: 6px;
+  }
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    background: #faf8f6;
+    border-color: var(--cor-borda);
+  }
+  .tab-btn.ativo {
+    background: var(--cor-primaria);
+    color: #fff;
+    border-color: var(--cor-primaria);
+  }
+
+  /* 2. Espaçamento lateral mais confortável */
+  .layout {
+    margin: 12px auto;
+    padding: 0 10px 32px;
+    gap: 12px;
+  }
+  .panel-card,
+  .sidebar {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  /* 3. Lista de imóveis mais compacta com botões em grade */
+  .imovel-row {
+    grid-template-columns: 20px 64px 1fr;
+    gap: 10px;
+    padding: 10px;
+  }
+  .imovel-row img {
+    width: 64px;
+    height: 64px;
+  }
+  .imovel-row h4 {
+    font-size: 0.88rem;
+    line-height: 1.3;
+  }
+  .row-acoes {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .row-acoes .btn {
+    width: 100%;
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+  }
+
+  /* 4. KPIs do relatório em 2 colunas (fica bem mais bonito que 1 por linha) */
+  .kpis-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi-card {
+    padding: 12px;
+  }
+  .kpi-card strong {
+    font-size: 1.25rem;
+  }
+
+  /* 5. Cabeçalho dos cards e botões de ação */
+  .panel-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .panel-header > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .panel-header .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* 6. Inputs com fonte 16px para evitar zoom automático chato no iPhone */
+  input, select, textarea {
+    font-size: 16px;
+  }
+
+  /* 7. Tabelas mais enxutas */
+  table {
+    font-size: 0.78rem;
+  }
+  th, td {
+    padding: 8px 6px;
+  }
+}
+
+/* ===== BANNER DE IMAGEM CLICÁVEL (VEXI) ===== */
+.banner-vexi-link {
+  display: block;
+  margin-top: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.banner-vexi-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 36, 107, 0.12);
+}
+.banner-vexi-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div id="telaLogin">
+    <div class="login-card">
+  <img src="logo-vexi.png" alt="Vexi" class="logo-vexi-login" />
+  <h1>Painel do Corretor</h1>
+      <p>Entre com seu e-mail e senha para gerenciar os imóveis e acompanhar seus resultados.</p>
+      <label>E-mail</label>
+      <input type="email" id="loginEmail" placeholder="seu@email.com" />
+      <label>Senha</label>
+      <input type="password" id="loginSenha" placeholder="••••••••" />
+      <button class="btn btn-primary" style="width:100%;" onclick="fazerLogin()">Entrar no painel</button>
+      <div id="loginErro" style="color:#b91c1c; font-size:0.82rem; margin-top:10px;"></div>
+      <button
+        type="button"
+        onclick="esqueciSenha()"
+        style="background:none; border:none; color:var(--cor-primaria); font-size:0.82rem; font-weight:600; cursor:pointer; margin-top:12px; display:block; width:100%; text-align:center;"
+      >
+        Esqueci minha senha
+      </button>
+      <div id="loginMsg" style="color:#166534; font-size:0.82rem; margin-top:8px; text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- PAINEL LOGADO -->
+  <div id="appPainel">
+    <header class="topbar">
+      <div class="topbar-left">
+  <img src="logo-vexi.png" alt="Vexi" class="logo-vexi-topbar" />
+        <nav class="nav-tabs">
+          <button class="tab-btn ativo" onclick="mudarAba('imoveis', this)">Imóveis</button>
+          <button class="tab-btn" onclick="mudarAba('cadastro', this)">+ Cadastrar</button>
+          <button class="tab-btn" onclick="mudarAba('leads', this)">Leads / Follow-up</button>
+          <button class="tab-btn" onclick="mudarAba('relatorio', this)">Desempenho do Mês</button>
+          <button class="tab-btn" onclick="mudarAba('config', this)">Configurações</button>
+        </nav>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a id="linkVerCatalogo" href="index.html" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">Ver catálogo ↗</a>
+        <button class="btn-sair" onclick="fazerLogout()">Sair</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- CONTEÚDO PRINCIPAL -->
+      <section>
+
+        <!-- ABA: LISTA DE IMÓVEIS -->
+        <div id="aba-imoveis" class="panel-card">
+          <div class="panel-header">
+            <h3>Meus Imóveis</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="gerarLinkSelecao()">🔗 Gerar link dos selecionados</button>
+              <button class="btn btn-primary btn-sm" onclick="novoImovel()">+ Novo imóvel</button>
+            </div>
+          </div>
+          <input type="search" id="buscaAdmin" placeholder="Buscar por título, bairro ou código..." oninput="renderizarListaImoveis()" />
+          <div id="listaImoveis">Carregando...</div>
+        </div>
+
+        <!-- ABA: CADASTRO / EDIÇÃO EM 4 BLOCOS -->
+        <div id="aba-cadastro" class="panel-card" style="display:none;">
+          <div class="panel-header">
+            <h3 id="tituloFormImovel">Cadastrar Novo Imóvel</h3>
+            <button class="btn btn-outline btn-sm" onclick="voltarLista()">Cancelar</button>
+          </div>
+          <input type="hidden" id="editId" />
+
+          <!-- Bloco 1 -->
+          <div class="bloco-form">
+            <div class="bloco-titulo">1. O Essencial (Aparece no catálogo)</div>
+            <label>Título do imóvel *</label>
+            <input type="text" id="fTitulo" placeholder="Ex: Apartamento 3 quartos com varanda em Ponta Negra" />
+
+            <label>Finalidade *</label>
+            <div class="pills-group" id="pillsFinalidade">
+              <button type="button" class="pill-opt ativo" data-val="Venda" onclick="selecionarPill('pillsFinalidade', this)">Venda</button>
+              <button type="button" class="pill-opt" data-val="Aluguel" onclick="selecionarPill('pillsFinalidade', this)">Aluguel</button>
+              <button type="button" class="pill-opt" data-val="Temporada" onclick="selecionarPill('pillsFinalidade', this)">Temporada</button>
+            </div>
+
+            <label>Tipo do imóvel *</label>
+            <div class="pills-group" id="pillsTipo">
+              <button type="button" class="pill-opt ativo" data-val="Apartamento" onclick="selecionarPill('pillsTipo', this)">Apartamento</button>
+              <button type="button" class="pill-opt" data-val="Casa" onclick="selecionarPill('pillsTipo', this)">Casa</button>
+              <button type="button" class="pill-opt" data-val="Studio" onclick="selecionarPill('pillsTipo', this)">Studio</button>
+              <button type="button" class="pill-opt" data-val="Flat" onclick="selecionarPill('pillsTipo', this)">Flat</button>
+              <button type="button" class="pill-opt" data-val="Chácara" onclick="selecionarPill('pillsTipo', this)">Chácara</button>
+              <button type="button" class="pill-opt" data-val="Fazenda" onclick="selecionarPill('pillsTipo', this)">Fazenda</button>
+              <button type="button" class="pill-opt" data-val="Terreno" onclick="selecionarPill('pillsTipo', this)">Terreno</button>
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01" id="fValor" placeholder="Ex: 450000" />
+              </div>
+              <div>
+                <label>Exibição do valor</label>
+                <select id="fTipoValor">
+                  <option>Fixo</option>
+                  <option>A partir de</option>
+                  <option>Sob consulta</option>
+                </select>
+              </div>
+              <div>
+                <label>Status</label>
+                <select id="fStatus">
+                  <option>Disponível</option>
+                  <option>Reservado</option>
+                  <option>Vendido/Alugado</option>
+                  <option>Rascunho</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label>Cidade *</label>
+                <input type="text" id="fCidade" placeholder="Ex: Natal" />
+              </div>
+              <div>
+                <label>Bairro *</label>
+                <input type="text" id="fBairro" list="listaBairros" placeholder="Ex: Ponta Negra" />
+                <datalist id="listaBairros"></datalist>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco 2 -->
+          <div class="bloco-form">
+            <div class="bloco-titulo">2. Fotos, Vídeo e Descrição</div>
+            <label>Fotos do imóvel (comprimidas automaticamente antes de enviar)</label>
+            <input type="file" id="fInputFotos" multiple accept="image/*" onchange="processarUploadFotos(event)" />
+            <div id="statusUpload" class="meta" style="margin-bottom:8px;"></div>
+            <div class="fotos-preview" id="previewFotos"></div>
+
+            <label>Link de vídeo / Tour (opcional)</label>
+            <input type="url" id="fVideo" placeholder="https://instagram.com/reel/..." />
+
+            <label>Descrição</label>
+            <textarea id="fDescricao" placeholder="Destaque quartos, vagas, lazer do condomínio, posição solar..."></textarea>
+
+            <label>Selos de destaque (opcional)</label>
+            <div class="pills-group" id="pillsDestaques">
+              <button type="button" class="pill-opt" data-val="Lançamento" onclick="this.classList.toggle('ativo')">Lançamento</button>
+              <button type="button" class="pill-opt" data-val="Pronto para morar" onclick="this.classList.toggle('ativo')">Pronto para morar</button>
+              <button type="button" class="pill-opt" data-val="Exclusivo" onclick="this.classList.toggle('ativo')">Exclusivo</button>
+              <button type="button" class="pill-opt" data-val="Oportunidade" onclick="this.classList.toggle('ativo')">Oportunidade</button>
+            </div>
+          </div>
+
+          <!-- Bloco 3 -->
+          <div class="bloco-form bloco-privado">
+            <div class="bloco-titulo">
+              <span>🔒 3. Uso Exclusivo da Corretora</span>
+              <span style="font-size:0.75rem; font-weight:500;">Invisível para clientes</span>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label>Nome do construtor / proprietário</label>
+                <input type="text" id="fConstrutorNome" placeholder="Ex: João da Silva" />
+              </div>
+              <div>
+                <label>WhatsApp do construtor</label>
+                <input type="text" id="fConstrutorTel" placeholder="Ex: 84999999999" />
+              </div>
+            </div>
+            <label>Observação interna</label>
+            <textarea id="fObsInterna" placeholder="Aceita permuta, percentual de comissão, chaves na portaria..."></textarea>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="salvarImovel()">Salvar e publicar imóvel</button>
+            <button class="btn btn-outline" onclick="salvarImovel('Rascunho')">Salvar como rascunho</button>
+          </div>
+        </div>
+
+        <!-- ABA: LEADS / FOLLOW-UP -->
+        <div id="aba-leads" class="panel-card" style="display:none;">
+          <div class="panel-header">
+            <h3>Leads & Follow-up</h3>
+          </div>
+          <div class="bloco-form" style="background:#faf8f6;">
+            <div class="grid-3">
+              <div>
+                <label>Nome do cliente</label>
+                <input type="text" id="lNome" placeholder="Ex: Maria Silva" />
+              </div>
+              <div>
+                <label>WhatsApp</label>
+                <input type="text" id="lWpp" placeholder="84999999999" />
+              </div>
+              <div>
+                <label>Imóvel de interesse</label>
+                <select id="lImovel"></select>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="salvarLead()">+ Adicionar lead</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Cliente</th><th>WhatsApp</th><th>Imóvel</th><th>Status</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="tabelaLeads"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ABA: RELATÓRIO MENSAL -->
+        <div id="aba-relatorio" class="panel-card" style="display:none;">
+          <div class="panel-header">
+            <h3>Desempenho do Mês</h3>
+            <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+          </div>
+          <div class="kpis-grid" id="kpisRelatorio"></div>
+          <h4 style="font-size:0.9rem; margin:16px 0 8px;">🏆 Imóveis mais procurados (Cliques no WhatsApp)</h4>
+          <table>
+            <thead>
+              <tr><th>Imóvel</th><th>Finalidade</th><th>Visualizações</th><th>Cliques WPP</th></tr>
+            </thead>
+            <tbody id="rankingImoveis"></tbody>
+          </table>
+          <h4 style="font-size:0.9rem; margin:20px 0 8px;">📊 Origem dos Fechamentos</h4>
+          <div id="resumoOrigem" class="meta"></div>
+        </div>
+
+        <!-- ABA: CONFIGURAÇÕES -->
+        <div id="aba-config" class="panel-card" style="display:none;">
+          <h3>Configurações do Catálogo</h3>
+          <p class="meta" style="margin-bottom:16px;">Esses dados aparecem automaticamente na vitrine pública e no texto do WhatsApp.</p>
+          <div class="grid-2">
+            <div>
+              <label>Nome de exibição *</label>
+              <input type="text" id="cNome" placeholder="Ex: Maria Imóveis" required />
+            </div>
+            <div>
+              <label>Link do seu catálogo (slug, sem espaços) *</label>
+              <input type="text" id="cSlug" placeholder="Ex: maria-imoveis" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>CRECI</label>
+              <input type="text" id="cCreci" placeholder="Ex: CRECI 12345" />
+            </div>
+            <div>
+              <label>Instagram</label>
+              <input type="text" id="cInsta" placeholder="@seuinstagram" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Seu WhatsApp (com DDI 55 + DDD, só números)</label>
+              <input type="text" id="cWpp" placeholder="5584999999999" />
+            </div>
+            <div>
+              <label>Subtítulo / Frase de apoio (opcional)</label>
+              <input type="text" id="cSubtitulo" placeholder="Ex: Imóveis de médio padrão em Natal" />
+            </div>
+          </div>
+          <div>
+            <label>Logo do catálogo (opcional)</label>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+              <input type="file" id="cInputLogo" accept="image/*" onchange="processarUploadLogo(event)" style="margin:0; flex:1; min-width:180px;" />
+              <img id="previewLogo" src="" alt="Preview logo" style="display:none; max-height:42px; max-width:140px; object-fit:contain; border:1px solid var(--cor-borda); border-radius:6px; padding:3px; background:#fff;" />
+              <button type="button" id="btnRemoverLogo" class="btn btn-danger btn-sm" style="display:none;" onclick="removerLogo()">Remover</button>
+            </div>
+            <div id="statusUploadLogo" class="meta" style="margin-top:-10px; margin-bottom:10px;"></div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label>Cor primária</label>
+              <input type="color" id="cCor1" value="#491710" style="height:42px; padding:4px;" />
+            </div>
+            <div>
+              <label>Cor secundária</label>
+              <input type="color" id="cCor2" value="#985431" style="height:42px; padding:4px;" />
+            </div>
+            <div>
+              <label>Cor de fundo</label>
+              <input type="color" id="cCor3" value="#f4f1ee" style="height:42px; padding:4px;" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="salvarConfig()">Salvar configurações</button>
+
+          <hr style="border:none; border-top:1px solid var(--cor-borda); margin:24px 0;" />
+          <h4 style="font-size:0.95rem; color:var(--cor-primaria); margin-bottom:6px;">Segurança da Conta</h4>
+          <p class="meta" style="margin-bottom:14px;">Defina uma nova senha para acessar o seu painel.</p>
+          <div class="grid-2">
+            <div>
+              <label>Nova senha (mínimo 6 caracteres)</label>
+              <input type="password" id="novaSenha" placeholder="••••••••" />
+            </div>
+            <div>
+              <label>Confirmar nova senha</label>
+              <input type="password" id="confirmaNovaSenha" placeholder="••••••••" />
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="alterarSenha()">Alterar senha</button>
+          <div id="msgSenha" style="font-size:0.82rem; margin-top:8px;"></div>
+        </div>
+
+      </section>
+
+      <!-- BARRA LATERAL DE LEMBRETES -->
+      <aside class="sidebar">
+        <h3>🔔 Agenda de Fechamento</h3>
+        <div id="listaLembretes">
+          <div class="meta">Tudo em dia por aqui!</div>
+        </div>
+
+        <!-- BANNER DE IMAGEM CLICÁVEL VEXI -->
+        <a
+          href="https://wa.me/5584998203424?text=Ol%C3%A1!%20Vim%20atrav%C3%A9s%20do%20banner%20lateral%20do%20Vexi."
+          target="_blank"
+          class="banner-vexi-link"
+          title="Fale conosco no WhatsApp"
+        >
+          <img src="banner-vexi.jpg" alt="Banner Vexi" />
+        </a>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE FECHAMENTO -->
+  <div class="modal-bg" id="modalFechamento">
+    <div class="modal">
+      <h3 style="color:var(--cor-primaria); margin-bottom:8px;">Parabéns pelo fechamento! 🎉</h3>
+      <p class="meta" style="margin-bottom:14px;">Para manter o seu relatório mensal de desempenho atualizado, de onde veio esse cliente?</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary" onclick="confirmarOrigemFechamento('Catálogo Digital')">Veio pelo Catálogo Digital</button>
+        <button class="btn btn-outline" onclick="confirmarOrigemFechamento('Outros canais')">Veio por outros canais (Instagram, indicação...)</button>
+        <button class="btn btn-outline btn-sm" onclick="fecharModalFechamento()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    let imoveis = [];
+    let cliques = [];
+    let leads = [];
+    let configAtual = null;
+    let fotosForm = [];
+    let logoUrlForm = '';
+    let imovelFechandoId = null;
+    let corretorIdAtual = null;
+
+    async function checarSessao() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        corretorIdAtual = session.user.id;
+        document.getElementById('telaLogin').style.display = 'none';
+        document.getElementById('appPainel').style.display = 'block';
+        carregarTudo();
+      } else {
+        corretorIdAtual = null;
+        document.getElementById('telaLogin').style.display = 'flex';
+        document.getElementById('appPainel').style.display = 'none';
+      }
+    }
+
+    async function fazerLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginSenha').value;
+      const erroEl = document.getElementById('loginErro');
+      erroEl.textContent = '';
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        erroEl.textContent = error.message;
+        return;
+      }
+      checarSessao();
+    }
+
+    async function fazerLogout() {
+      await db.auth.signOut();
+      checarSessao();
+    }
+
+    async function carregarTudo() {
+      const [resImv, resCli, resLeads, resCfg] = await Promise.all([
+        db.from('imoveis').select('*').eq('corretor_id', corretorIdAtual).order('criado_em', { ascending: false }),
+        db.from('cliques_whatsapp').select('*'),
+        db.from('leads').select('*').eq('corretor_id', corretorIdAtual).order('criado_em', { ascending: false }),
+        db.from('configuracoes').select('*').eq('corretor_id', corretorIdAtual).limit(1).maybeSingle()
+      ]);
+
+      imoveis = resImv.data || [];
+      cliques = resCli.data || [];
+      leads = resLeads.data || [];
+      configAtual = resCfg.data || null;
+
+      if (configAtual) {
+        aplicarTema(configAtual);
+        document.getElementById('cNome').value = configAtual.nome_exibicao || '';
+        document.getElementById('cSlug').value = configAtual.slug || '';
+        document.getElementById('cCreci').value = configAtual.creci || '';
+        document.getElementById('cWpp').value = configAtual.whatsapp || '';
+        document.getElementById('cInsta').value = configAtual.instagram || '';
+        document.getElementById('cSubtitulo').value = configAtual.subtitulo || '';
+        document.getElementById('cCor1').value = configAtual.cor_primaria || '#491710';
+        document.getElementById('cCor2').value = configAtual.cor_secundaria || '#985431';
+        document.getElementById('cCor3').value = configAtual.cor_fundo || '#f4f1ee';
+        logoUrlForm = configAtual.logo_url || '';
+        atualizarPreviewLogo();
+      }
+
+      const linkCatalogo = document.getElementById('linkVerCatalogo');
+      if (configAtual && configAtual.slug) {
+        linkCatalogo.href = `index.html?c=${encodeURIComponent(configAtual.slug)}`;
+        linkCatalogo.onclick = null;
+      } else {
+        linkCatalogo.href = '#';
+        linkCatalogo.onclick = (e) => {
+          e.preventDefault();
+          alert('Antes de abrir o catálogo, defina o "Link do seu catálogo (slug)" na aba Configurações.');
+          mudarAba('config', document.querySelectorAll('.tab-btn')[4]);
+          document.getElementById('cSlug').focus();
+        };
+      }
+
+      // Autopreenchimento de bairros e select de leads
+      const bairros = [...new Set(imoveis.map(i => i.bairro).filter(Boolean))].sort();
+      document.getElementById('listaBairros').innerHTML = bairros.map(b => `<option value="${b}">`).join('');
+      document.getElementById('lImovel').innerHTML = '<option value="">Geral</option>' +
+        imoveis.map(i => `<option value="${i.id}">[${i.codigo}] ${i.titulo}</option>`).join('');
+
+      renderizarListaImoveis();
+      renderizarLeads();
+      renderizarRelatorio();
+      renderizarLembretes();
+    }
+
+    function mudarAba(nome, btn) {
+      ['imoveis', 'cadastro', 'leads', 'relatorio', 'config'].forEach(a => {
+        document.getElementById('aba-' + a).style.display = (a === nome) ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
+      if (btn) btn.classList.add('ativo');
+    }
+
+    function selecionarPill(grupoId, btn) {
+      document.querySelectorAll(`#${grupoId} .pill-opt`).forEach(b => b.classList.remove('ativo'));
+      btn.classList.add('ativo');
+    }
+
+    function getPillAtivo(grupoId) {
+      const ativo = document.querySelector(`#${grupoId} .pill-opt.ativo`);
+      return ativo ? ativo.dataset.val : '';
+    }
+
+    // Compressão de imagem antes do upload
+    function comprimirImagem(file, maxWidth = 1280, quality = 0.78) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, maxWidth / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+        };
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    async function processarUploadFotos(event) {
+      const files = Array.from(event.target.files);
+      const statusEl = document.getElementById('statusUpload');
+      for (let i = 0; i < files.length; i++) {
+        statusEl.textContent = `Enviando foto ${i + 1} de ${files.length}...`;
+        const blob = await comprimirImagem(files[i]);
+        const nomeArq = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const { error } = await db.storage.from('fotos-imoveis').upload(nomeArq, blob, { contentType: 'image/jpeg' });
+        if (!error) {
+          const { data } = db.storage.from('fotos-imoveis').getPublicUrl(nomeArq);
+          fotosForm.push(data.publicUrl);
+        }
+      }
+      statusEl.textContent = '';
+      event.target.value = '';
+      renderizarPreviewFotos();
+    }
+
+    function renderizarPreviewFotos() {
+      document.getElementById('previewFotos').innerHTML = fotosForm.map((url, idx) => `
+        <div class="foto-thumb">
+          <img src="${url}" />
+          <button type="button" onclick="fotosForm.splice(${idx}, 1); renderizarPreviewFotos();">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // LOGO DO CATÁLOGO
+    function atualizarPreviewLogo() {
+      const img = document.getElementById('previewLogo');
+      const btn = document.getElementById('btnRemoverLogo');
+      if (logoUrlForm) {
+        img.src = logoUrlForm;
+        img.style.display = 'block';
+        btn.style.display = 'inline-block';
+      } else {
+        img.src = '';
+        img.style.display = 'none';
+        btn.style.display = 'none';
+      }
+    }
+
+    async function processarUploadLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('statusUploadLogo');
+      statusEl.textContent = 'Enviando logo...';
+
+      const isPng = file.type === 'image/png' || file.type === 'image/webp';
+      const blob = await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 600 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(b => resolve(b), isPng ? 'image/png' : 'image/jpeg', 0.9);
+        };
+        img.src = URL.createObjectURL(file);
+      });
+
+      const ext = isPng ? 'png' : 'jpg';
+      const nomeArq = `logos/${corretorIdAtual}-${Date.now()}.${ext}`;
+      const { error } = await db.storage
+        .from('fotos-imoveis')
+        .upload(nomeArq, blob, { contentType: isPng ? 'image/png' : 'image/jpeg', upsert: true });
+
+      if (error) {
+        statusEl.textContent = 'Erro ao enviar logo: ' + error.message;
+        return;
+      }
+
+      const { data } = db.storage.from('fotos-imoveis').getPublicUrl(nomeArq);
+      logoUrlForm = data.publicUrl;
+      statusEl.textContent = 'Logo enviada! Clique em "Salvar configurações".';
+      event.target.value = '';
+      atualizarPreviewLogo();
+    }
+
+    function removerLogo() {
+      logoUrlForm = '';
+      atualizarPreviewLogo();
+      document.getElementById('statusUploadLogo').textContent = 'Logo removida. Clique em "Salvar configurações".';
+    }
+
+    function novoImovel() {
+      document.getElementById('editId').value = '';
+      document.getElementById('tituloFormImovel').textContent = 'Cadastrar Novo Imóvel';
+      ['fTitulo','fValor','fCidade','fBairro','fVideo','fDescricao','fConstrutorNome','fConstrutorTel','fObsInterna'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('fTipoValor').value = 'Fixo';
+      document.getElementById('fStatus').value = 'Disponível';
+      fotosForm = [];
+      renderizarPreviewFotos();
+      document.querySelectorAll('#pillsDestaques .pill-opt').forEach(b => b.classList.remove('ativo'));
+      mudarAba('cadastro', document.querySelectorAll('.tab-btn')[1]);
+    }
+
+    function editarImovel(id, duplicar = false) {
+      const i = imoveis.find(x => x.id === id);
+      if (!i) return;
+      document.getElementById('editId').value = duplicar ? '' : i.id;
+      document.getElementById('tituloFormImovel').textContent = duplicar ? 'Duplicar Imóvel' : `Editar ${i.codigo}`;
+      document.getElementById('fTitulo').value = duplicar ? `${i.titulo} (Cópia)` : i.titulo;
+      document.getElementById('fValor').value = i.valor || '';
+      document.getElementById('fTipoValor').value = i.tipo_valor || 'Fixo';
+      document.getElementById('fStatus').value = i.status || 'Disponível';
+      document.getElementById('fCidade').value = i.cidade || '';
+      document.getElementById('fBairro').value = i.bairro || '';
+      document.getElementById('fVideo').value = i.video_url || '';
+      document.getElementById('fDescricao').value = i.descricao || '';
+      document.getElementById('fConstrutorNome').value = i.construtor_nome || '';
+      document.getElementById('fConstrutorTel').value = i.construtor_telefone || '';
+      document.getElementById('fObsInterna').value = i.observacao_interna || '';
+
+      document.querySelectorAll('#pillsFinalidade .pill-opt').forEach(b => b.classList.toggle('ativo', b.dataset.val === i.finalidade));
+      document.querySelectorAll('#pillsTipo .pill-opt').forEach(b => b.classList.toggle('ativo', b.dataset.val === i.tipo));
+      document.querySelectorAll('#pillsDestaques .pill-opt').forEach(b => b.classList.toggle('ativo', (i.destaques || []).includes(b.dataset.val)));
+
+      fotosForm = Array.isArray(i.fotos) ? [...i.fotos] : [];
+      renderizarPreviewFotos();
+      mudarAba('cadastro', document.querySelectorAll('.tab-btn')[1]);
+    }
+
+    function voltarLista() {
+      mudarAba('imoveis', document.querySelectorAll('.tab-btn')[0]);
+    }
+
+    async function salvarImovel(statusForcado) {
+      const id = document.getElementById('editId').value;
+      const titulo = document.getElementById('fTitulo').value.trim();
+      const cidade = document.getElementById('fCidade').value.trim();
+      const bairro = document.getElementById('fBairro').value.trim();
+      if (!titulo || !cidade || !bairro) {
+        alert('Preencha Título, Cidade e Bairro.');
+        return;
+      }
+
+      const destaques = Array.from(document.querySelectorAll('#pillsDestaques .pill-opt.ativo')).map(b => b.dataset.val);
+      const status = statusForcado || document.getElementById('fStatus').value;
+
+      const payload = {
+        titulo,
+        finalidade: getPillAtivo('pillsFinalidade'),
+        tipo: getPillAtivo('pillsTipo'),
+        valor: document.getElementById('fValor').value ? Number(document.getElementById('fValor').value) : null,
+        tipo_valor: document.getElementById('fTipoValor').value,
+        status,
+        cidade,
+        bairro,
+        fotos: fotosForm,
+        video_url: document.getElementById('fVideo').value.trim() || null,
+        descricao: document.getElementById('fDescricao').value.trim(),
+        destaques,
+        construtor_nome: document.getElementById('fConstrutorNome').value.trim() || null,
+        construtor_telefone: document.getElementById('fConstrutorTel').value.trim() || null,
+        observacao_interna: document.getElementById('fObsInterna').value.trim() || null,
+        corretor_id: corretorIdAtual,
+        atualizado_em: new Date().toISOString()
+      };
+
+      let erro;
+      if (id) {
+        ({ error: erro } = await db.from('imoveis').update(payload).eq('id', id));
+      } else {
+        ({ error: erro } = await db.from('imoveis').insert([payload]));
+      }
+
+      if (erro) {
+        alert('Erro ao salvar: ' + erro.message);
+        return;
+      }
+      await carregarTudo();
+      voltarLista();
+    }
+
+    function abrirFechamento(id) {
+      imovelFechandoId = id;
+      document.getElementById('modalFechamento').classList.add('aberto');
+    }
+
+    function fecharModalFechamento() {
+      imovelFechandoId = null;
+      document.getElementById('modalFechamento').classList.remove('aberto');
+    }
+
+    async function confirmarOrigemFechamento(origem) {
+      if (!imovelFechandoId) return;
+      await db.from('imoveis').update({
+        status: 'Vendido/Alugado',
+        origem_fechamento: origem,
+        fechado_em: new Date().toISOString()
+      }).eq('id', imovelFechandoId);
+      fecharModalFechamento();
+      carregarTudo();
+    }
+
+    async function excluirImovel(id) {
+      if (!confirm('Deseja realmente excluir este imóvel?')) return;
+      await db.from('imoveis').delete().eq('id', id);
+      carregarTudo();
+    }
+
+    function renderizarListaImoveis() {
+      const q = document.getElementById('buscaAdmin').value.toLowerCase();
+      const lista = imoveis.filter(i => `${i.titulo} ${i.bairro} ${i.cidade} ${i.codigo}`.toLowerCase().includes(q));
+      const el = document.getElementById('listaImoveis');
+
+      if (lista.length === 0) {
+        el.innerHTML = '<div class="meta" style="padding:20px; text-align:center;">Nenhum imóvel cadastrado ainda.</div>';
+        return;
+      }
+
+      el.innerHTML = lista.map(i => {
+        const capa = (i.fotos && i.fotos[0]) ? i.fotos[0] : 'https://placehold.co/150x120?text=Foto';
+        const qtdCliques = cliques.filter(c => c.imovel_id === i.id).length;
+        return `
+          <div class="imovel-row">
+            <input type="checkbox" class="chk-selecao" value="${i.id}" style="width:16px; height:16px; margin:0;" />
+            <img src="${capa}" />
+            <div>
+              <h4>[${i.codigo}] ${i.titulo}</h4>
+              <div class="meta">
+                ${i.finalidade} • ${i.bairro}, ${i.cidade} • <strong>${formatarMoeda(i.valor, i.tipo_valor)}</strong><br/>
+                <span class="badge-status status-${i.status}">${i.status}</span>
+                &nbsp;👁 ${i.visualizacoes || 0} &nbsp;💬 ${qtdCliques} cliques
+              </div>
+            </div>
+            <div class="row-acoes">
+              ${i.construtor_telefone ? `<a class="btn btn-wpp btn-sm" style="text-decoration:none;" target="_blank" href="https://wa.me/55${i.construtor_telefone.replace(/\D/g,'')}">Construtor</a>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="editarImovel('${i.id}')">Editar</button>
+              <button class="btn btn-outline btn-sm" onclick="editarImovel('${i.id}', true)">Duplicar</button>
+              ${i.status !== 'Vendido/Alugado' ? `<button class="btn btn-outline btn-sm" onclick="abrirFechamento('${i.id}')">Marcar vendido</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="excluirImovel('${i.id}')">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function gerarLinkSelecao() {
+      const ids = Array.from(document.querySelectorAll('.chk-selecao:checked')).map(c => c.value);
+      if (ids.length === 0) {
+        alert('Marque as caixinhas dos imóveis que deseja enviar na seleção.');
+        return;
+      }
+      const base = window.location.href.replace('admin.html', 'index.html').split('?')[0];
+      const slugParam = configAtual && configAtual.slug ? `c=${encodeURIComponent(configAtual.slug)}&` : '';
+      const link = `${base}?${slugParam}ids=${ids.join(',')}`;
+      navigator.clipboard.writeText(link);
+      alert('Link da seleção copiado!\n\n' + link);
+    }
+
+    // LEADS
+    async function salvarLead() {
+      const nome = document.getElementById('lNome').value.trim();
+      const whatsapp = document.getElementById('lWpp').value.trim();
+      const imovel_id = document.getElementById('lImovel').value || null;
+      if (!nome || !whatsapp) { alert('Preencha nome e WhatsApp.'); return; }
+      const { error } = await db.from('leads').insert([{
+        nome,
+        whatsapp,
+        imovel_id,
+        status: 'Novo',
+        corretor_id: corretorIdAtual
+      }]);
+      if (error) {
+        alert('Erro ao salvar lead: ' + error.message);
+        return;
+      }
+      document.getElementById('lNome').value = '';
+      document.getElementById('lWpp').value = '';
+      carregarTudo();
+    }
+
+    async function atualizarStatusLead(id, status) {
+      await db.from('leads').update({ status, atualizado_em: new Date().toISOString() }).eq('id', id);
+      carregarTudo();
+    }
+
+    function renderizarLeads() {
+      const tbody = document.getElementById('tabelaLeads');
+      if (leads.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="meta">Nenhum lead cadastrado ainda.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = leads.map(l => {
+        const imv = imoveis.find(i => i.id === l.imovel_id);
+        return `
+          <tr>
+            <td><strong>${l.nome}</strong></td>
+            <td><a target="_blank" href="https://wa.me/55${l.whatsapp.replace(/\D/g,'')}">${l.whatsapp}</a></td>
+            <td>${imv ? `[${imv.codigo}] ${imv.titulo}` : 'Geral'}</td>
+            <td>
+              <select onchange="atualizarStatusLead('${l.id}', this.value)" style="margin:0; padding:5px;">
+                ${['Novo','Em conversa','Visita agendada','Fechado','Sem interesse'].map(s => `<option ${l.status===s?'selected':''}>${s}</option>`).join('')}
+              </select>
+            </td>
+            <td><button class="btn btn-danger btn-sm" onclick="db.from('leads').delete().eq('id','${l.id}').then(carregarTudo)">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // RELATÓRIO MENSAL
+    function renderizarRelatorio() {
+      const agora = new Date();
+      const cliquesMes = cliques.filter(c => {
+        const d = new Date(c.criado_em);
+        return d.getMonth() === agora.getMonth() && d.getFullYear() === agora.getFullYear();
+      });
+      const totalViews = imoveis.reduce((acc, i) => acc + (i.visualizacoes || 0), 0);
+      const fechados = imoveis.filter(i => i.status === 'Vendido/Alugado');
+      const taxa = totalViews > 0 ? ((cliques.length / totalViews) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpisRelatorio').innerHTML = `
+        <div class="kpi-card"><span>Visualizações totais</span><strong>${totalViews}</strong></div>
+        <div class="kpi-card"><span>Cliques WPP (mês)</span><strong>${cliquesMes.length}</strong></div>
+        <div class="kpi-card"><span>Taxa de clique</span><strong>${taxa}%</strong></div>
+        <div class="kpi-card"><span>Imóveis fechados</span><strong>${fechados.length}</strong></div>
+      `;
+
+      const ranking = [...imoveis]
+        .map(i => ({ ...i, qtd: cliques.filter(c => c.imovel_id === i.id).length }))
+        .sort((a, b) => b.qtd - a.qtd)
+        .slice(0, 5);
+
+      document.getElementById('rankingImoveis').innerHTML = ranking.map(i => `
+        <tr>
+          <td>[${i.codigo}] ${i.titulo}</td>
+          <td>${i.finalidade}</td>
+          <td>${i.visualizacoes || 0}</td>
+          <td><strong>${i.qtd}</strong></td>
+        </tr>
+      `).join('');
+
+      const viaCatalogo = fechados.filter(i => i.origem_fechamento === 'Catálogo Digital').length;
+      const outros = fechados.filter(i => i.origem_fechamento === 'Outros canais').length;
+      document.getElementById('resumoOrigem').innerHTML =
+        `Catálogo Digital: <strong>${viaCatalogo}</strong> • Outros canais: <strong>${outros}</strong>`;
+    }
+
+    // LEMBRETES LATERAIS
+    function renderizarLembretes() {
+      const itens = [];
+      const leadsNovos = leads.filter(l => l.status === 'Novo');
+      if (leadsNovos.length > 0) {
+        itens.push(`
+          <div class="lembrete-item">
+            <strong>${leadsNovos.length} ${leadsNovos.length === 1 ? 'lead novo' : 'leads novos'}</strong> aguardando retorno.
+            <div class="lembrete-acoes">
+              <button class="btn btn-outline btn-sm" onclick="mudarAba('leads', document.querySelectorAll('.tab-btn')[2])">Ver leads</button>
+            </div>
+          </div>
+        `);
+      }
+
+      const quentes = imoveis.filter(i => i.status === 'Disponível' && cliques.filter(c => c.imovel_id === i.id).length >= 3);
+      quentes.slice(0, 2).forEach(i => {
+        const q = cliques.filter(c => c.imovel_id === i.id).length;
+        itens.push(`
+          <div class="lembrete-item">
+            <strong>[${i.codigo}] ${i.titulo}</strong> teve <strong>${q} cliques</strong>. Ainda está disponível?
+            <div class="lembrete-acoes">
+              <button class="btn btn-outline btn-sm" onclick="abrirFechamento('${i.id}')">Marcar vendido</button>
+            </div>
+          </div>
+        `);
+      });
+
+      document.getElementById('listaLembretes').innerHTML = itens.length > 0
+        ? itens.join('')
+        : '<div class="meta">Tudo em dia por aqui!</div>';
+    }
+
+    // CONFIGURAÇÕES
+    async function salvarConfig() {
+      const nome = document.getElementById('cNome').value.trim();
+      const slugLimpo = document.getElementById('cSlug').value
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]/g, '');
+
+      if (!nome || !slugLimpo) {
+        alert('Preencha o Nome de exibição e o Link do seu catálogo (slug) para salvar.');
+        if (!nome) document.getElementById('cNome').focus();
+        else document.getElementById('cSlug').focus();
+        return;
+      }
+
+      const payload = {
+        nome_exibicao: nome,
+        slug: slugLimpo,
+        creci: document.getElementById('cCreci').value.trim(),
+        whatsapp: document.getElementById('cWpp').value.replace(/\D/g, ''),
+        instagram: document.getElementById('cInsta').value.trim(),
+        subtitulo: document.getElementById('cSubtitulo').value.trim() || null,
+        logo_url: logoUrlForm || null,
+        cor_primaria: document.getElementById('cCor1').value,
+        cor_secundaria: document.getElementById('cCor2').value,
+        cor_fundo: document.getElementById('cCor3').value,
+        corretor_id: corretorIdAtual,
+        atualizado_em: new Date().toISOString()
+      };
+
+      let erro;
+      if (configAtual && configAtual.id) {
+        ({ error: erro } = await db.from('configuracoes').update(payload).eq('id', configAtual.id));
+      } else {
+        ({ error: erro } = await db.from('configuracoes').insert([payload]));
+      }
+
+      if (erro) {
+        alert('Erro ao salvar configurações: ' + erro.message);
+        return;
+      }
+      document.getElementById('statusUploadLogo').textContent = '';
+      alert('Configurações salvas!');
+      carregarTudo();
+    }
+
+    async function esqueciSenha() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const erroEl = document.getElementById('loginErro');
+      const msgEl = document.getElementById('loginMsg');
+      erroEl.textContent = '';
+      msgEl.textContent = '';
+
+      if (!email) {
+        erroEl.textContent = 'Digite seu e-mail acima primeiro.';
+        return;
+      }
+
+      const { error } = await db.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split('#')[0].split('?')[0]
+      });
+
+      if (error) {
+        erroEl.textContent = 'Erro ao enviar e-mail: ' + error.message;
+        return;
+      }
+
+      msgEl.textContent = 'Enviamos um link de recuperação para o seu e-mail!';
+    }
+
+    async function alterarSenha() {
+      const nova = document.getElementById('novaSenha').value;
+      const confirma = document.getElementById('confirmaNovaSenha').value;
+      const msgEl = document.getElementById('msgSenha');
+      msgEl.style.color = '#b91c1c';
+
+      if (nova.length < 6) {
+        msgEl.textContent = 'A nova senha precisa ter pelo menos 6 caracteres.';
+        return;
+      }
+      if (nova !== confirma) {
+        msgEl.textContent = 'As senhas não coincidem.';
+        return;
+      }
+
+      const { error } = await db.auth.updateUser({ password: nova });
+      if (error) {
+        msgEl.textContent = 'Erro ao alterar senha: ' + error.message;
+        return;
+      }
+
+      msgEl.style.color = '#166534';
+      msgEl.textContent = 'Senha alterada com sucesso!';
+      document.getElementById('novaSenha').value = '';
+      document.getElementById('confirmaNovaSenha').value = '';
+    }
+
+    // Quando o corretor clicar no link de recuperação do e-mail, já abre a aba Configurações
+    db.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        checarSessao().then(() => {
+          const btnConfig = document.querySelectorAll('.tab-btn')[4];
+          mudarAba('config', btnConfig);
+          const campoSenha = document.getElementById('novaSenha');
+          if (campoSenha) campoSenha.focus();
+        });
+      }
+    });
+
+    checarSessao();
+  </script>
+</body>
+</html>

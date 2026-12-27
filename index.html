@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Imóveis</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cor-primaria: #491710;
+      --cor-secundaria: #985431;
+      --cor-fundo: #f4f1ee;
+      --cor-card: #ffffff;
+      --cor-texto: #262424;
+      --cor-texto-suave: #6b6562;
+      --cor-wpp: #1f9d55;
+      --cor-borda: #e2dcd7;
+      --raio: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--cor-fundo); color: var(--cor-texto); min-height: 100vh; }
+
+    /* Cabeçalho */
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--cor-borda);
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .header-logo {
+      max-height: 62px;
+      max-width: 240px;
+      width: auto;
+      display: none;
+      margin: 0 auto 8px;
+      object-fit: contain;
+    }
+    #site-titulo {
+      font-size: 1.55rem;
+      color: var(--cor-primaria);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    #site-subtitulo {
+      font-size: 0.92rem;
+      color: var(--cor-texto-suave);
+    }
+    .header-meta {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--cor-texto-suave);
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .header-meta a {
+      color: var(--cor-primaria);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Container & Filtros */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    .aviso-selecao {
+      background: #fff;
+      border: 1px solid var(--cor-secundaria);
+      color: var(--cor-primaria);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .aviso-selecao a {
+      color: var(--cor-primaria);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .filtros {
+      background: #fff;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      padding: 14px;
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    .filtros input, .filtros select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--cor-borda);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--cor-texto);
+    }
+
+    /* Grade de Imóveis */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--cor-card);
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    .card-img-wrap {
+      position: relative;
+      height: 210px;
+      background: #e9e4df;
+      cursor: pointer;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(255,255,255,0.94);
+      color: var(--cor-primaria);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .badge-destaque {
+      background: var(--cor-primaria);
+      color: #fff;
+    }
+    .badge-reservado {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--cor-texto-suave);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--cor-texto);
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .card-price {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cor-primaria);
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--cor-borda);
+      color: var(--cor-texto);
+    }
+    .btn-wpp {
+      background: var(--cor-wpp);
+      color: #fff;
+    }
+
+    /* Modal de Detalhes com Carrossel */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-bg.aberto { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .modal-galeria {
+      background: #1a1817;
+      position: relative;
+    }
+    .carrossel-wrap {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      background: #1a1817;
+      overflow: hidden;
+    }
+    .modal-foto-principal {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .carrossel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.58);
+      color: #fff;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+    .carrossel-btn:hover { background: rgba(0,0,0,0.82); }
+    .carrossel-prev { left: 12px; }
+    .carrossel-next { right: 12px; }
+    .carrossel-contador {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      z-index: 6;
+    }
+    .modal-content {
+      padding: 20px;
+    }
+    .modal-content h2 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+    .modal-price {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--cor-primaria);
+      margin: 10px 0 14px;
+    }
+    .modal-desc {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #3a3634;
+      white-space: pre-line;
+      margin-bottom: 18px;
+    }
+    .modal-acoes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .feedback-link {
+      font-size: 0.8rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .vazio {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--cor-texto-suave);
+      background: #fff;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    @media (max-width: 760px) {
+      .filtros { grid-template-columns: 1fr; }
+      .carrossel-wrap { height: 240px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <img id="site-logo" class="header-logo" alt="Logo" />
+      <h1 id="site-titulo">Catálogo de Imóveis</h1>
+      <p id="site-subtitulo">Encontre seu imóvel ideal</p>
+      <div class="header-meta" id="headerMeta"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="aviso-selecao" id="avisoSelecao">
+      <span>Você está vendo uma <strong>seleção especial de imóveis</strong> preparada para você.</span>
+      <a id="linkVerTodos" href="index.html">Ver catálogo completo</a>
+    </div>
+
+    <div class="filtros">
+      <input type="search" id="fBusca" placeholder="Buscar por bairro, cidade, código ou título..." oninput="renderizarCatalogo()" />
+      <select id="fFinalidade" onchange="renderizarCatalogo()">
+        <option value="">Todas as finalidades</option>
+        <option value="Venda">Venda</option>
+        <option value="Aluguel">Aluguel</option>
+        <option value="Temporada">Temporada</option>
+      </select>
+      <select id="fTipo" onchange="renderizarCatalogo()">
+        <option value="">Todos os tipos</option>
+        <option value="Apartamento">Apartamento</option>
+        <option value="Casa">Casa</option>
+        <option value="Studio">Studio</option>
+        <option value="Flat">Flat</option>
+        <option value="Chácara">Chácara</option>
+        <option value="Fazenda">Fazenda</option>
+        <option value="Terreno">Terreno</option>
+      </select>
+      <select id="fBairro" onchange="renderizarCatalogo()">
+        <option value="">Todos os bairros</option>
+      </select>
+    </div>
+
+    <div id="gridImoveis" class="grid">Carregando imóveis...</div>
+  </main>
+
+  <!-- Modal de Detalhes -->
+  <div class="modal-bg" id="modalDetalhes" onclick="if(event.target === this) fecharModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="fecharModal()" aria-label="Fechar">✕</button>
+      <div class="modal-galeria">
+        <div class="carrossel-wrap">
+          <button type="button" id="btnPrevFoto" class="carrossel-btn carrossel-prev" onclick="navegarFoto(-1)" aria-label="Foto anterior">‹</button>
+          <img id="mFotoPrincipal" class="modal-foto-principal" src="" alt="Foto do imóvel" />
+          <button type="button" id="btnNextFoto" class="carrossel-btn carrossel-next" onclick="navegarFoto(1)" aria-label="Próxima foto">›</button>
+          <div id="mContadorFotos" class="carrossel-contador"></div>
+        </div>
+      </div>
+      <div class="modal-content">
+        <div id="mMeta" class="card-meta" style="margin-bottom:4px;"></div>
+        <h2 id="mTitulo"></h2>
+        <div id="mPrice" class="modal-price"></div>
+        <div id="mDesc" class="modal-desc"></div>
+        <div class="modal-acoes">
+          <a id="mBtnWpp" class="btn btn-wpp" style="flex:1; min-width:190px;" target="_blank" href="#">💬 Tenho interesse neste imóvel</a>
+          <button type="button" id="mBtnCompartilhar" class="btn btn-outline" onclick="compartilharImovelAtual()">🔗 Compartilhar</button>
+          <a id="mBtnVideo" class="btn btn-outline" target="_blank" href="#" style="display:none;">🎥 Ver vídeo / tour</a>
+        </div>
+        <div id="feedbackLink" class="feedback-link"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    let configAtual = null;
+    let todosImoveis = [];
+    let idsFiltroUrl = [];
+    let slugUrl = '';
+    let fotosModal = [];
+    let indiceFotoAtual = 0;
+    let imovelModalAtual = null;
+
+    async function iniciarCatalogo() {
+      const params = new URLSearchParams(window.location.search);
+      slugUrl = (params.get('c') || '').trim().toLowerCase();
+      const imovelIdUrl = (params.get('imovel') || '').trim();
+      const idsParam = params.get('ids');
+      if (idsParam) {
+        idsFiltroUrl = idsParam.split(',').map(s => s.trim()).filter(Boolean);
+      }
+
+      // 1. Busca a configuração do corretor (pelo slug ou a primeira disponível)
+      let queryCfg = db.from('configuracoes').select('*');
+      if (slugUrl) {
+        queryCfg = queryCfg.eq('slug', slugUrl);
+      }
+      const { data: cfgData } = await queryCfg.limit(1).maybeSingle();
+      configAtual = cfgData || null;
+
+      if (!configAtual) {
+        document.getElementById('gridImoveis').innerHTML =
+          '<div class="vazio" style="grid-column:1/-1;">Catálogo não encontrado. Verifique o link informado.</div>';
+        return;
+      }
+
+      // 2. Aplica identidade visual (cores, logo ou nome, subtítulo)
+      aplicarTema(configAtual);
+      document.title = `${configAtual.nome_exibicao || 'Catálogo'} | Catálogo de Imóveis`;
+
+      const elLogo = document.getElementById('site-logo');
+      const elTitulo = document.getElementById('site-titulo');
+      const elSub = document.getElementById('site-subtitulo');
+
+      if (configAtual.logo_url) {
+        elLogo.src = configAtual.logo_url;
+        elLogo.alt = configAtual.nome_exibicao || 'Logo';
+        elLogo.style.display = 'block';
+        elTitulo.style.display = 'none';
+      } else {
+        elLogo.style.display = 'none';
+        elTitulo.textContent = configAtual.nome_exibicao || 'Catálogo de Imóveis';
+        elTitulo.style.display = 'block';
+      }
+
+      elSub.textContent = configAtual.subtitulo || 'Encontre seu imóvel ideal';
+
+      const metas = [];
+      if (configAtual.creci) metas.push(`<span>${configAtual.creci}</span>`);
+      if (configAtual.instagram) {
+        const arroba = configAtual.instagram.replace(/^@/, '');
+        metas.push(`<a href="https://instagram.com/${encodeURIComponent(arroba)}" target="_blank">@${arroba}</a>`);
+      }
+      document.getElementById('headerMeta').innerHTML = metas.join('');
+
+      // Aviso se for link de seleção personalizada
+      if (idsFiltroUrl.length > 0) {
+        document.getElementById('avisoSelecao').style.display = 'flex';
+        document.getElementById('linkVerTodos').href = slugUrl ? `index.html?c=${encodeURIComponent(slugUrl)}` : 'index.html';
+      }
+
+      // 3. Busca apenas os imóveis públicos desse corretor
+      const { data: imvData, error } = await db
+        .from('imoveis')
+        .select('*')
+        .eq('corretor_id', configAtual.corretor_id)
+        .in('status', ['Disponível', 'Reservado'])
+        .order('criado_em', { ascending: false });
+
+      if (error) {
+        document.getElementById('gridImoveis').innerHTML =
+          `<div class="vazio" style="grid-column:1/-1;">Erro ao carregar imóveis: ${error.message}</div>`;
+        return;
+      }
+
+      todosImoveis = imvData || [];
+      if (idsFiltroUrl.length > 0) {
+        todosImoveis = todosImoveis.filter(i => idsFiltroUrl.includes(String(i.id)));
+      }
+
+      // Preenche filtro de bairros
+      const bairros = [...new Set(todosImoveis.map(i => i.bairro).filter(Boolean))].sort();
+      document.getElementById('fBairro').innerHTML =
+        '<option value="">Todos os bairros</option>' +
+        bairros.map(b => `<option value="${b}">${b}</option>`).join('');
+
+      renderizarCatalogo();
+
+      // Abre automaticamente se o link vier com ?imovel=ID
+      if (imovelIdUrl) {
+        const existe = todosImoveis.find(i => String(i.id) === imovelIdUrl);
+        if (existe) abrirModal(existe.id);
+      }
+    }
+
+    function renderizarCatalogo() {
+      const q = document.getElementById('fBusca').value.toLowerCase();
+      const fin = document.getElementById('fFinalidade').value;
+      const tipo = document.getElementById('fTipo').value;
+      const bairro = document.getElementById('fBairro').value;
+
+      const filtrados = todosImoveis.filter(i => {
+        if (fin && i.finalidade !== fin) return false;
+        if (tipo && i.tipo !== tipo) return false;
+        if (bairro && i.bairro !== bairro) return false;
+        if (q && !`${i.titulo} ${i.bairro} ${i.cidade} ${i.codigo || ''} ${i.descricao || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('gridImoveis');
+      if (filtrados.length === 0) {
+        grid.innerHTML = '<div class="vazio" style="grid-column:1/-1;">Nenhum imóvel encontrado com esses filtros.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtrados.map(i => {
+        const capa = (i.fotos && i.fotos[0]) ? i.fotos[0] : 'https://placehold.co/600x420?text=Sem+foto';
+        const destaques = Array.isArray(i.destaques) ? i.destaques : [];
+        const badges = [
+          `<span class="badge">${i.finalidade}</span>`,
+          i.status === 'Reservado' ? `<span class="badge badge-reservado">Reservado</span>` : '',
+          ...destaques.slice(0, 1).map(d => `<span class="badge badge-destaque">${d}</span>`)
+        ].join('');
+
+        return `
+          <article class="card">
+            <div class="card-img-wrap" onclick="abrirModal('${i.id}')">
+              <img src="${capa}" alt="${i.titulo}" loading="lazy" />
+              <div class="badges">${badges}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">${i.tipo} • ${i.bairro}, ${i.cidade} ${i.codigo ? `• Cód. ${i.codigo}` : ''}</div>
+              <h3 class="card-title" onclick="abrirModal('${i.id}')">${i.titulo}</h3>
+              <div class="card-price">${formatarMoeda(i.valor, i.tipo_valor)}</div>
+              <div class="card-actions">
+                <button class="btn btn-outline" onclick="abrirModal('${i.id}')">Ver detalhes</button>
+                <a class="btn btn-wpp" target="_blank" href="${gerarLinkWpp(i)}" onclick="registrarCliqueWpp('${i.id}')">WhatsApp</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function gerarLinkWpp(imovel) {
+      const numero = (configAtual?.whatsapp || '').replace(/\D/g, '');
+      const texto = `Olá! Tenho interesse no imóvel ${imovel.titulo} (${imovel.bairro}, ${imovel.cidade}).`;
+      return numero
+        ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+        : `https://wa.me/?text=${encodeURIComponent(texto)}`;
+    }
+
+    function gerarLinkImovel(imovel) {
+      const url = new URL(window.location.href.split('?')[0]);
+      if (configAtual?.slug) url.searchParams.set('c', configAtual.slug);
+      url.searchParams.set('imovel', imovel.id);
+      return url.toString();
+    }
+
+    async function compartilharImovelAtual() {
+      if (!imovelModalAtual) return;
+      const link = gerarLinkImovel(imovelModalAtual);
+      const feedback = document.getElementById('feedbackLink');
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: imovelModalAtual.titulo,
+            text: `Confira este imóvel: ${imovelModalAtual.titulo}`,
+            url: link
+          });
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(link);
+        feedback.textContent = 'Link do imóvel copiado!';
+      } catch (e) {
+        prompt('Copie o link deste imóvel:', link);
+      }
+      setTimeout(() => { feedback.textContent = ''; }, 3000);
+    }
+
+    async function registrarCliqueWpp(imovelId) {
+      try {
+        await db.from('cliques_whatsapp').insert([{ imovel_id: imovelId }]);
+      } catch (e) {
+        console.warn('Não foi possível registrar o clique:', e);
+      }
+    }
+
+    function renderizarFotoModal() {
+      const total = fotosModal.length;
+      document.getElementById('mFotoPrincipal').src = fotosModal[indiceFotoAtual];
+
+      const btnPrev = document.getElementById('btnPrevFoto');
+      const btnNext = document.getElementById('btnNextFoto');
+      const contador = document.getElementById('mContadorFotos');
+
+      if (total > 1) {
+        btnPrev.style.display = 'flex';
+        btnNext.style.display = 'flex';
+        contador.style.display = 'block';
+        contador.textContent = `${indiceFotoAtual + 1} / ${total}`;
+      } else {
+        btnPrev.style.display = 'none';
+        btnNext.style.display = 'none';
+        contador.style.display = 'none';
+      }
+    }
+
+    function navegarFoto(direcao) {
+      if (fotosModal.length <= 1) return;
+      indiceFotoAtual = (indiceFotoAtual + direcao + fotosModal.length) % fotosModal.length;
+      renderizarFotoModal();
+    }
+
+    async function abrirModal(id) {
+      const i = todosImoveis.find(x => String(x.id) === String(id));
+      if (!i) return;
+
+      imovelModalAtual = i;
+      fotosModal = (Array.isArray(i.fotos) && i.fotos.length > 0)
+        ? i.fotos
+        : ['https://placehold.co/800x500?text=Sem+foto'];
+      indiceFotoAtual = 0;
+      document.getElementById('feedbackLink').textContent = '';
+
+      renderizarFotoModal();
+
+      document.getElementById('mMeta').textContent =
+        `${i.finalidade} • ${i.tipo} • ${i.bairro}, ${i.cidade} ${i.codigo ? `• Cód. ${i.codigo}` : ''}`;
+      document.getElementById('mTitulo').textContent = i.titulo;
+      document.getElementById('mPrice').textContent = formatarMoeda(i.valor, i.tipo_valor);
+      document.getElementById('mDesc').textContent = i.descricao || 'Entre em contato para mais detalhes sobre este imóvel.';
+
+      const btnWpp = document.getElementById('mBtnWpp');
+      btnWpp.href = gerarLinkWpp(i);
+      btnWpp.onclick = () => registrarCliqueWpp(i.id);
+
+      const btnVideo = document.getElementById('mBtnVideo');
+      if (i.video_url) {
+        btnVideo.href = i.video_url;
+        btnVideo.style.display = 'inline-flex';
+      } else {
+        btnVideo.style.display = 'none';
+      }
+
+      document.getElementById('modalDetalhes').classList.add('aberto');
+
+      // Incrementa visualização
+      try {
+        const novaQtd = (i.visualizacoes || 0) + 1;
+        i.visualizacoes = novaQtd;
+        await db.from('imoveis').update({ visualizacoes: novaQtd }).eq('id', i.id);
+      } catch (e) {
+        console.warn('Não foi possível atualizar visualizações:', e);
+      }
+    }
+
+    function fecharModal() {
+      document.getElementById('modalDetalhes').classList.remove('aberto');
+      imovelModalAtual = null;
+    }
+
+    // Navegação do carrossel pelas setas do teclado e ESC para fechar
+    document.addEventListener('keydown', (e) => {
+      const aberto = document.getElementById('modalDetalhes').classList.contains('aberto');
+      if (!aberto) return;
+      if (e.key === 'ArrowRight') navegarFoto(1);
+      if (e.key === 'ArrowLeft') navegarFoto(-1);
+      if (e.key === 'Escape') fecharModal();
+    });
+
+    iniciarCatalogo();
+  </script>
+</body>
+</html>
