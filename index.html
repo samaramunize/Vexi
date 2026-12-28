@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-  --cor-primaria: #262424;   /* grafite neutro */
-  --cor-secundaria: #6b6562; /* cinza quente neutro */
-  --cor-fundo: #f4f4f4;      /* fundo claro neutro */
+   :root {
+  --cor-primaria: #262424;     /* só fallback se o corretor não tiver cor salva */
+  --cor-secundaria: #6b6562;   /* só fallback */
+  --cor-fundo: #f4f4f4;        /* fundo claro neutro */
   --cor-card: #ffffff;
-  --cor-texto: #262424;
-  --cor-texto-suave: #6b6562;
+  --cor-texto: #262424;        /* chumbo fixo para textos e títulos */
+  --cor-texto-suave: #6b6562;  /* cinza médio fixo para textos secundários */
   --cor-wpp: #1f9d55;
   --cor-borda: #e2e2e2;
   --raio: 14px;
