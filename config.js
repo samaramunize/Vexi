@@ -21,7 +21,14 @@ function formatarMoeda(valor, tipoValor) {
 function aplicarTema(config) {
   if (!config) return;
   const root = document.documentElement;
-  if (config.cor_primaria) root.style.setProperty('--cor-primaria', config.cor_primaria);
-  if (config.cor_secundaria) root.style.setProperty('--cor-secundaria', config.cor_secundaria);
-  if (config.cor_fundo) root.style.setProperty('--cor-fundo', config.cor_fundo);
+  if (config.cor_primaria) {
+    root.style.setProperty('--cor-primaria', config.cor_primaria);
+    root.style.setProperty('--cor-texto', config.cor_primaria); // faz títulos/textos acompanharem a cor do corretor
+  }
+  if (config.cor_secundaria) {
+    root.style.setProperty('--cor-secundaria', config.cor_secundaria);
+  }
+  if (config.cor_fundo) {
+    root.style.setProperty('--cor-fundo', config.cor_fundo);
+  }
 }
