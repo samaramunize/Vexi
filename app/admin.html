@@ -835,6 +835,29 @@
       leads = resLeads.data || [];
       configAtual = resCfg.data || null;
 
+      // Verifica se a assinatura está inativa
+if (configAtual && configAtual.ativo === false) {
+  document.getElementById('appPainel').innerHTML = `
+    <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:#f4f7fa;">
+      <div style="background:#fff; max-width:420px; width:100%; padding:28px; border-radius:16px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.06);">
+        <img src="logo-vexi.png" alt="Vexi" style="max-height:40px; margin-bottom:16px;" />
+        <h2 style="color:#00246b; margin-bottom:8px;">Assinatura inativa</h2>
+        <p style="color:#5a6f87; font-size:0.9rem; margin-bottom:20px;">
+          Seu acesso ao painel está temporariamente pausado, mas seus imóveis e leads continuam salvos.
+        </p>
+        <a href="https://wa.me/5584998203424?text=Ol%C3%A1!%20Gostaria%20de%20reativar%20minha%20assinatura%20no%20Vexi."
+           target="_blank"
+           class="btn btn-wpp"
+           style="display:inline-block; text-decoration:none; margin-bottom:10px; width:100%;">
+          Falar no WhatsApp para reativar
+        </a>
+        <button onclick="fazerLogout()" class="btn btn-outline" style="width:100%;">Sair</button>
+      </div>
+    </div>
+  `;
+  return;
+}
+
       if (configAtual) {
         aplicarTema(configAtual);
         document.getElementById('cNome').value = configAtual.nome_exibicao || '';
