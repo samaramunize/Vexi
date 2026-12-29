@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vexi — Seu catálogo de imóveis direto no WhatsApp</title>
   <meta name="description" content="Organize todos os seus imóveis em um único link profissional com sua logo e suas cores, direto para o seu WhatsApp." />
+  <link rel="icon" type="image/png" href="app/favicon.png" />
+  <link rel="apple-touch-icon" href="app/favicon.png" />
 
   <!-- Fontes do Vexi: MuseoModerno e Open Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,6 +80,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .brand {
@@ -101,6 +110,23 @@
 
     .btn-header:hover {
       background: var(--primary-dark);
+    }
+
+    .btn-login {
+      display: inline-block;
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-login:hover {
+      background: var(--bg-soft);
     }
 
     /* Botão principal */
@@ -608,7 +634,10 @@
   <header>
     <div class="container header-inner">
       <a href="#" class="brand">vexi</a>
-      <a href="#oferta" class="btn-header">Ver promoção</a>
+      <div class="header-actions">
+        <a href="#oferta" class="btn-header">Ver promoção</a>
+        <a href="app/admin.html" class="btn-login">Entrar</a>
+      </div>
     </div>
   </header>
 
