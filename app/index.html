@@ -455,10 +455,25 @@
       configAtual = cfgData || null;
 
       if (!configAtual) {
-        document.getElementById('gridImoveis').innerHTML =
-          '<div class="vazio" style="grid-column:1/-1;">Catálogo não encontrado. Verifique o link informado.</div>';
-        return;
-      }
+  document.getElementById('gridImoveis').innerHTML =
+    '<div class="vazio" style="grid-column:1/-1;">Catálogo não encontrado. Verifique o link informado.</div>';
+  return;
+}
+
+// Bloqueia a vitrine se o corretor estiver inativo
+if (configAtual.ativo === false) {
+  document.body.innerHTML = `
+    <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:#f4f7fa; font-family:'Inter', sans-serif;">
+      <div style="background:#fff; max-width:420px; width:100%; padding:28px; border-radius:16px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.06);">
+        <h2 style="color:#262424; margin-bottom:8px;">Catálogo indisponível</h2>
+        <p style="color:#6b6562; font-size:0.9rem;">
+          Este catálogo está temporariamente fora do ar. Tente novamente mais tarde.
+        </p>
+      </div>
+    </div>
+  `;
+  return;
+}
 
       // 2. Aplica identidade visual (cores, logo ou nome, subtítulo)
       aplicarTema(configAtual);
